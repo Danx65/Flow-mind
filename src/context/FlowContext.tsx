@@ -18,6 +18,9 @@ interface FlowContextType {
   session: UserSession;
   login: (email: string, name: string) => void;
   logout: () => void;
+  loginWithSupabase: (email: string, password: string) => Promise<void>;
+  registerWithSupabase: (email: string, password: string, name: string) => Promise<void>;
+  authError: string | null;
   supabaseUser: any | null;
 
   projects: Project[];
@@ -71,6 +74,7 @@ export const FlowProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [supabaseUser, setSupabaseUser] = useState<any | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const [projects, setProjects] = useState<Project[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -409,6 +413,46 @@ export const FlowProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
+  const loginWithSupabase = useCallback(async (email: string, password: string) => {
+    if (!supabase) return;
+    setAuthError(null);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+    if (data.user) {
+      setSession({
+        id: data.user.id,
+        email: data.user.email || email,
+        name: data.user.user_metadata?.full_name || email.split('@')[0],
+        isLoggedIn: true,
+      });
+    }
+  }, [supabase]);
+
+  const registerWithSupabase = useCallback(async (email: string, password: string, name: string) => {
+    if (!supabase) return;
+    setAuthError(null);
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name || email.split('@')[0] } },
+    });
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+    if (data.user) {
+      setSession({
+        id: data.user.id,
+        email: data.user.email || email,
+        name: name || email.split('@')[0],
+        isLoggedIn: true,
+      });
+    }
+  }, [supabase]);
+
   const logout = useCallback(() => {
     if (supabase) {
       supabase.auth.signOut();
@@ -691,6 +735,9 @@ export const FlowProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session,
         login,
         logout,
+        loginWithSupabase,
+        registerWithSupabase,
+        authError,
         supabaseUser,
         projects,
         activeProjectId,

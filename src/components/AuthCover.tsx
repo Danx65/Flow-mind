@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import { useFlow } from '@/context/FlowContext';
-import { Sparkles, ArrowRight, ShieldCheck, Laptop } from 'lucide-react';
+import { Sparkles, ArrowRight, ShieldCheck, Laptop, AlertCircle } from 'lucide-react';
 
 export const AuthCover: React.FC = () => {
-  const { login } = useFlow();
+  const { login, loginWithSupabase, registerWithSupabase, authError } = useFlow();
 
   const [isRegistering, setIsRegistering] = useState(false);
   const [email, setEmail] = useState('');
@@ -21,15 +21,17 @@ export const AuthCover: React.FC = () => {
     }, 800);
   };
 
-  const handleManualAuthSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) return;
     setLoading(true);
-    setTimeout(() => {
-      const displayUser = name.trim() || email.split('@')[0];
-      login(email, displayUser);
-      setLoading(false);
-    }, 1000);
+
+    if (isRegistering) {
+      await registerWithSupabase(email, password, name);
+    } else {
+      await loginWithSupabase(email, password);
+    }
+    setLoading(false);
   };
 
   return (
@@ -80,7 +82,14 @@ export const AuthCover: React.FC = () => {
             </p>
           </div>
 
-          <form onSubmit={handleManualAuthSubmit} className="space-y-4">
+          {authError && (
+            <div className="bg-rose-950/20 border border-rose-900/30 rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle size={14} className="text-rose-400 mt-0.5 shrink-0" />
+              <p className="text-[11px] text-rose-300">{authError}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             {isRegistering && (
               <div>
                 <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">Full Name</label>
