@@ -1,0 +1,51 @@
+declare module 'lucide-react' {
+  import { FC, SVGProps } from 'react';
+  export interface IconProps extends SVGProps<SVGSVGElement> {
+    size?: string | number;
+    absoluteStrokeWidth?: boolean;
+  }
+  export type Icon = FC<IconProps>;
+  export const Sparkles: Icon;
+  export const ArrowRight: Icon;
+  export const ShieldCheck: Icon;
+  export const Laptop: Icon;
+  export const Plus: Icon;
+  export const Minus: Icon;
+  export const RotateCcw: Icon;
+  export const Trash2: Icon;
+  export const Copy: Icon;
+  export const Link2: Icon;
+  export const Edit3: Icon;
+  export const Check: Icon;
+  export const X: Icon;
+  export const FolderOpen: Icon;
+  export const Layers: Icon;
+  export const CheckSquare: Icon;
+  export const FileText: Icon;
+  export const Database: Icon;
+  export const Search: Icon;
+  export const LogOut: Icon;
+  export const User: Icon;
+  export const GitBranch: Icon;
+  export const Compass: Icon;
+  export const CircleAlert: Icon;
+  export const ArrowRightCircle: Icon;
+  export const ArrowLeftCircle: Icon;
+  export const CheckCircle2: Icon;
+  export const Circle: Icon;
+  export const AlertCircle: Icon;
+  export const Pin: Icon;
+  export const Edit2: Icon;
+  export const Terminal: Icon;
+  export const ExternalLink: Icon;
+  export const HelpCircle: Icon;
+  export const Star: Icon;
+  export const TrendingUp: Icon;
+  export const Maximize2: Icon;
+  export const Share2: Icon;
+  export const UserPlus: Icon;
+  export const LogIn: Icon;
+  export const Globe: Icon;
+  export const StopCircle: Icon;
+  export const Play: Icon;
+}
